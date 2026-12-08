@@ -1,3 +1,106 @@
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.auth-card {
+  max-width: 440px;
+  margin: 3rem auto;
+  padding: 2rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: white;
+}
+
+.auth-card p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.auth-card label,
+.auth-card input {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.6rem;
+}
+
+.auth-card input {
+  padding: 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+}
+
+.auth-card input:focus-visible {
+  outline: 3px solid #dbeafe;
+  border-color: #2563eb;
+}
+
+.primary-button,
+.account-menu button,
+.pagination button,
+.notice button {
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.6rem;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.auth-card .primary-button,
+.text-button {
+  width: 100%;
+}
+
+.text-button {
+  margin-top: 1rem;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.account-menu,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.account-menu span {
+  overflow-wrap: anywhere;
+}
+
+.pagination,
+.notice {
+  padding: 1rem;
+}
+
+.auth-card .form-error {
+  color: #be123c;
+}
+
+.transaction-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.85rem;
+  grid-column: 1 / -1;
+}
+
 .app-shell {
   width: min(1100px, calc(100% - 2rem));
   margin: 0 auto;
@@ -529,7 +632,7 @@ main {
   white-space: nowrap;
 }
 
-.delete-button {
+.transaction-item > .delete-button {
   display: grid;
   width: 2.25rem;
   height: 2.25rem;
@@ -676,9 +779,9 @@ main {
 
   .balance-card,
   .summary-stat,
-    .section-heading,
-    .action-buttons,
-    .filter-bar,
+  .section-heading,
+  .action-buttons,
+  .filter-bar,
   .modal-heading,
   .transaction-entry-form,
   .transaction-item {

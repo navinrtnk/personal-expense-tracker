@@ -4,13 +4,13 @@ function TransactionList({
   transactions,
   totalTransactionCount,
   filters,
-  filterBar,
+  matchingCount,
   onClearFilters,
   onDeleteRequest,
   onEditRequest,
 }) {
   const hasActiveFilters = filters.type !== 'all' || filters.category !== 'all'
-  const itemLabel = transactions.length === 1 ? 'item' : 'items'
+  const itemLabel = matchingCount === 1 ? 'item' : 'items'
 
   return (
     <section className="transactions" aria-labelledby="transactions-heading">
@@ -21,11 +21,10 @@ function TransactionList({
         </div>
         <span className="transaction-count">
           {hasActiveFilters
-            ? `${transactions.length} of ${totalTransactionCount} items`
-            : `${transactions.length} ${itemLabel}`}
+            ? `${matchingCount} of ${totalTransactionCount} items`
+            : `${matchingCount} ${itemLabel}`}
         </span>
       </div>
-      {filterBar}
       {transactions.length > 0 ? (
         <ul className="transaction-list">
           {transactions.map((transaction) => (
@@ -40,7 +39,11 @@ function TransactionList({
       ) : (
         <div className="filtered-empty-state">
           <span aria-hidden="true">⌕</span>
-          <h3>{totalTransactionCount > 0 ? 'No matching transactions' : 'No transactions yet'}</h3>
+          <h3>
+            {totalTransactionCount > 0
+              ? 'No matching transactions'
+              : 'No transactions yet'}
+          </h3>
           <p>
             {totalTransactionCount > 0
               ? 'No transactions match the selected filters.'

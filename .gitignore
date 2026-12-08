@@ -8,6 +8,13 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.env
+playwright-report/
+test-results/
 dist
 dist-ssr
 *.local

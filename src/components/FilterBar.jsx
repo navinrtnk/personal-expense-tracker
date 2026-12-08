@@ -1,4 +1,4 @@
-const expenseCategories = ['Food', 'Housing', 'Transportation', 'Entertainment', 'Other']
+import { expenseCategories } from '../../shared/transactions'
 
 function FilterBar({ filters, onTypeChange, onCategoryChange, onClear }) {
   const categoryOptions =
@@ -40,7 +40,12 @@ function FilterBar({ filters, onTypeChange, onCategoryChange, onClear }) {
         </select>
       </div>
 
-      <button type="button" className="clear-filters-button" disabled={!hasActiveFilters} onClick={onClear}>
+      <button
+        type="button"
+        className="clear-filters-button"
+        disabled={!hasActiveFilters}
+        onClick={onClear}
+      >
         Clear filters
       </button>
     </div>

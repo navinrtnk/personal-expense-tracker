@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import {
+  expenseCategories,
+  validateTransaction,
+} from '../../shared/transactions'
+import { useModal } from '../hooks/useModal'
 
-const today = new Date()
-const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(
-  today.getDate(),
-).padStart(2, '0')}`
-
-const expenseCategories = ['Food', 'Housing', 'Transportation', 'Entertainment', 'Other']
+function localDate() {
+  const today = new Date()
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+}
 
 function TransactionForm({
   transaction,
@@ -16,27 +19,18 @@ function TransactionForm({
   const [formData, setFormData] = useState({
     description: transaction?.description ?? '',
     amount: transaction?.amount.toString() ?? '',
-    category: transaction?.category ?? (transactionType === 'income' ? 'Income' : 'Food'),
-    date: transaction?.date ?? localDate,
+    category:
+      transaction?.category ??
+      (transactionType === 'income' ? 'Income' : 'Food'),
+    date: transaction?.date ?? localDate(),
   })
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
   const descriptionInputRef = useRef(null)
+  const modalRef = useModal(descriptionInputRef, onClose, busy)
   const isIncome = transactionType === 'income'
   const isEditing = Boolean(transaction)
   const formTitle = `${isEditing ? 'Edit' : 'Add'} ${isIncome ? 'Income' : 'Expense'}`
-
-  useEffect(() => {
-    descriptionInputRef.current?.focus()
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -48,29 +42,36 @@ function TransactionForm({
     setError('')
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
-
-    const description = formData.description.trim()
-    const amount = Number(formData.amount)
-
-    if (!description || !Number.isFinite(amount) || amount <= 0) {
-      setError('Enter a description and an amount greater than zero.')
+    if (busy) return
+    const transaction = {
+      ...formData,
+      description: formData.description.trim(),
+      amount: Number(formData.amount),
+      type: transactionType,
+    }
+    const validationError = validateTransaction(transaction)
+    if (validationError) {
+      setError(validationError)
       return
     }
-
-    onSubmitTransaction({
-      ...formData,
-      description,
-      amount,
-      type: transactionType,
-    })
+    setBusy(true)
+    setError('')
+    try {
+      await onSubmitTransaction(transaction)
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <div className="modal-backdrop" role="presentation">
       <section
         className="transaction-modal"
+        ref={modalRef}
         role="dialog"
         aria-labelledby="modal-heading"
         aria-modal="true"
@@ -82,81 +83,92 @@ function TransactionForm({
             </p>
             <h2 id="modal-heading">{formTitle}</h2>
           </div>
-          <button className="close-button" type="button" aria-label="Close" onClick={onClose}>
+          <button
+            className="close-button"
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            disabled={busy}
+          >
             ×
           </button>
         </div>
 
         <form className="transaction-entry-form" onSubmit={handleSubmit}>
-          <div className="form-field full-width-field">
-            <label htmlFor="description">Description</label>
-            <input
-              id="description"
-              name="description"
-              placeholder={isIncome ? 'e.g. Paycheck' : 'e.g. Coffee'}
-              ref={descriptionInputRef}
-              type="text"
-              value={formData.description}
-              onChange={handleChange}
-            />
-          </div>
+          <fieldset className="transaction-fields" disabled={busy}>
+            <div className="form-field full-width-field">
+              <label htmlFor="description">Description</label>
+              <input
+                id="description"
+                name="description"
+                maxLength={200}
+                placeholder={isIncome ? 'e.g. Paycheck' : 'e.g. Coffee'}
+                ref={descriptionInputRef}
+                type="text"
+                value={formData.description}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className="form-field">
-            <label htmlFor="amount">Amount</label>
-            <input
-              id="amount"
-              min="0.01"
-              name="amount"
-              placeholder="0.00"
-              step="0.01"
-              type="number"
-              value={formData.amount}
-              onChange={handleChange}
-            />
-          </div>
+            <div className="form-field">
+              <label htmlFor="amount">Amount</label>
+              <input
+                id="amount"
+                min="0.01"
+                max="1000000000"
+                name="amount"
+                placeholder="0.00"
+                step="0.01"
+                type="number"
+                value={formData.amount}
+                onChange={handleChange}
+              />
+            </div>
 
-          <div className="form-field">
-            <label htmlFor="category">Category</label>
-            <select
-              id="category"
-              name="category"
-              disabled={isIncome}
-              value={formData.category}
-              onChange={handleChange}
-            >
-              {(isIncome ? ['Income'] : expenseCategories).map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
-          </div>
+            <div className="form-field">
+              <label htmlFor="category">Category</label>
+              <select
+                id="category"
+                name="category"
+                disabled={isIncome}
+                value={formData.category}
+                onChange={handleChange}
+              >
+                {(isIncome ? ['Income'] : expenseCategories).map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <div className="form-field full-width-field">
-            <label htmlFor="date">Date</label>
-            <input
-              id="date"
-              name="date"
-              type="date"
-              value={formData.date}
-              onChange={handleChange}
-            />
-          </div>
+            <div className="form-field full-width-field">
+              <label htmlFor="date">Date</label>
+              <input
+                id="date"
+                name="date"
+                type="date"
+                required
+                value={formData.date}
+                onChange={handleChange}
+              />
+            </div>
 
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
-          <div className="modal-actions">
-            <button className="cancel-button" type="button" onClick={onClose}>
-              Cancel
-            </button>
-            <button className="save-transaction-button" type="submit">
-              Save
-            </button>
-          </div>
+            <div className="modal-actions">
+              <button className="cancel-button" type="button" onClick={onClose}>
+                Cancel
+              </button>
+              <button className="save-transaction-button" type="submit">
+                {busy ? 'Saving…' : 'Save'}
+              </button>
+            </div>
+          </fieldset>
         </form>
       </section>
     </div>

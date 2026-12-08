@@ -1,121 +1,46 @@
-# Personal Expense Tracker
-
 [![Tests](https://github.com/navinrtnk/personal-expense-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/navinrtnk/personal-expense-tracker/actions/workflows/test.yml)
 
-A simple, responsive personal expense tracker built with React and Vite. The
-project is designed to demonstrate core React concepts while growing into a
-useful tool for recording transactions and monitoring spending.
+# Personal Expense Tracker
 
-## Working demo
+A place to keep track of what comes in and what goes out. Create an account,
+add your transactions, and pick up where you left off when you sign in again.
+Your entries are saved on the server and stay separate from everyone else's.
 
-The app starts with sample transaction data and provides separate actions for
-adding income and expenses. Each action opens a focused modal form with the
-transaction type already selected. New entries immediately update the summary
-totals, item count, and recent-transactions list. Transactions are saved in the
-browser's local storage, so additions, edits, and deletions persist across page
-refreshes without requiring an account or backend.
+## Run it locally
 
-### Transaction dashboard
-
-![Expense Tracker dashboard with Add Income and Add Expense actions](docs/expense-tracker-demo.png)
-
-### Persist transactions
-
-Transactions are stored in the browser after every addition, edit, or deletion.
-The dashboard below shows a newly added expense still present after refreshing
-the page.
-
-![Expense Tracker showing a saved expense after a page refresh](docs/expense-tracker-persistence.png)
-
-### Filter transactions
-
-Type and category filters can be combined without changing the overall summary
-totals. Category choices adapt to the selected transaction type.
-
-#### Type filter
-
-![Expense Tracker filtered to Income transactions](docs/expense-tracker-type-filter.png)
-
-#### Type and category filters
-
-![Expense Tracker filtered to Housing expenses](docs/expense-tracker-filters.png)
-
-### Add Income
-
-The income category is preselected and locked so income entries are always
-classified consistently.
-
-![Add Income modal with the Income category selected](docs/expense-tracker-income-modal.png)
-
-### Add Expense
-
-The expense form offers only expense-related category choices.
-
-![Add Expense modal with expense categories](docs/expense-tracker-expense-modal.png)
-
-### Edit a transaction
-
-Clicking a transaction row opens a prefilled edit modal. Changes are applied
-with the blue Save action.
-
-![Edit Expense modal with prefilled transaction values](docs/expense-tracker-edit-modal.png)
-
-### Delete a transaction
-
-Each transaction has a delete control that opens a confirmation dialog before
-the entry is removed.
-
-![Delete transaction confirmation dialog](docs/expense-tracker-delete-dialog.png)
-
-## Built with
-
-- React
-- Vite
-- CSS
-- Oxlint
-- Vitest
-- React Testing Library
-
-## Tests
-
-The test suite covers the initial sample dashboard, calculated totals, modal
-defaults, adding income and expenses, category rules, validation, and rendered
-transaction updates. It also verifies canceling and confirming transaction
-deletion, editing existing transactions, and the resulting summary calculations.
-Filter coverage includes individual and combined filters, context-aware category
-options, unchanged summary totals, no-results feedback, and clearing filters.
-Persistence coverage verifies loading saved transactions, preserving an empty
-saved list, falling back safely when stored data is malformed, and saving new
-transactions.
-
-Run the complete suite once:
+You'll need Node.js 24.13 or newer.
 
 ```bash
-npm test
-```
-
-Run tests in watch mode while developing:
-
-```bash
-npm run test:watch
-```
-
-## Run locally
-
-```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite in your browser.
+Open [localhost:5173](http://localhost:5173). This starts both the React app and
+the Node API. SQLite creates the database in `data/expenses.sqlite` automatically.
 
-## Available scripts
+## Try it out
+
+1. Click **Create an account** and use your email and a password with at least 12 characters.
+2. Add an expense: **Weekly groceries**, **42.15**, **Food**.
+3. Refresh the page, or sign out and back in. Your groceries should still be there.
+4. Create a second account in a private window. It starts empty and can't see your entries.
+
+You can also edit, delete, and filter transactions. Totals always include all your
+entries, even when you're filtering or moving between pages. Older browser-only
+entries stay in that browser; they aren't automatically added to an account.
+
+## Checks
 
 ```bash
-npm run dev      # Start the development server
-npm run build    # Create a production build
-npm run lint     # Check the source with Oxlint
-npm run preview  # Preview the production build
-npm test         # Run the test suite once
-npm run test:watch # Run tests in watch mode
+npm test
+npm run lint
+npm run build
+npx playwright install --with-deps chromium
+npm run test:e2e
 ```
+
+Tests cover the dashboard, accounts, private transactions, validation, and saved
+data. The browser test walks through creating an account and using it in a second session.
+
+Built with React, Vite, Express, and SQLite. See [deployment notes](docs/deployment.md)
+to run it on a server.
